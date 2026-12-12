@@ -1,23 +1,20 @@
 /**
- * Type definitions for the LLM chat application.
+ * HUGO AI Cloudflare Worker bindings.
+ * Secret values are configured in Cloudflare and are never committed.
  */
-
 export interface Env {
-	/**
-	 * Binding for the Workers AI API.
-	 */
-	AI: Ai;
-
-	/**
-	 * Binding for static assets.
-	 */
-	ASSETS: { fetch: (request: Request) => Promise<Response> };
+  AI: Ai;
+  DB: D1Database;
+  ASSETS: Fetcher;
+  TURNSTILE_SECRET: string;
+  TURNSTILE_SITE_KEY: string;
+  RATE_LIMIT_PEPPER: string;
+  PUBLIC_HOST: string;
+  APP_ENV: "preview" | "production";
+  MODEL_ID?: keyof AiModels;
 }
 
-/**
- * Represents a chat message.
- */
 export interface ChatMessage {
-	role: "system" | "user" | "assistant";
-	content: string;
+  role: "user" | "assistant";
+  content: string;
 }

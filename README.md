@@ -1,153 +1,64 @@
-# LLM Chat Application Template
+# HUGO AI
 
-A simple, ready-to-deploy chat application template powered by Cloudflare Workers AI. This template provides a clean starting point for building AI chat applications with streaming responses.
+Japanese-first AI chat on Cloudflare Workers and Workers AI. Production and preview are isolated at the Worker, D1, and secret levels.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/templates/tree/main/llm-chat-app-template)
+## Environments
 
-<!-- dash-content-start -->
+| Environment | Worker | D1 | Wrangler config |
+|---|---|---|---|
+| Preview | `hugo-ai-preview` | `hugo-ai-preview-db` | `wrangler.jsonc` |
+| Production | `hugo-ai-production` | `hugo-ai-production-db` | `wrangler.production.jsonc` |
+| Legacy protected preview | `hugo-ai-api` | `hugo-ai-db` | Not managed by this repository |
 
-## Demo
+The legacy Worker and database are intentionally not referenced by either new deployment configuration. Do not rename, delete, or deploy to them.
 
-This template demonstrates how to build an AI-powered chat interface using Cloudflare Workers AI with streaming responses. It features:
+## Architecture and privacy
 
-- Real-time streaming of AI responses using Server-Sent Events (SSE)
-- Easy customization of models and system prompts
-- Support for AI Gateway integration
-- Clean, responsive UI that works on mobile and desktop
+- Cloudflare Workers serves the static UI and the chat API.
+- Workers AI processes prompts to generate responses.
+- D1 stores only HMAC-derived client identifiers and rate-limit counters.
+- Conversation content is held in browser memory and is not persisted by this application.
+- HTTPS/TLS protects traffic in transit. This is not end-to-end encryption because Workers AI must process plaintext prompts.
+- Turnstile is verified server-side, including hostname and action.
+- Requests are same-origin, size-limited, schema-validated, and rate-limited.
+- Logs include request IDs and bounded error metadata only; never log prompt text, IP addresses, or Turnstile tokens.
 
-## Features
+## Required Worker variables and secrets
 
-- 💬 Simple and responsive chat interface
-- ⚡ Server-Sent Events (SSE) for streaming responses
-- 🧠 Powered by Cloudflare Workers AI LLMs
-- 🛠️ Built with TypeScript and Cloudflare Workers
-- 📱 Mobile-friendly design
-- 🔄 Maintains chat history on the client
-- 🔎 Built-in Observability logging
-<!-- dash-content-end -->
+Set these independently on each new Worker in the Cloudflare dashboard:
 
-## Getting Started
+Variables:
+- `PUBLIC_HOST`: the matching `*.workers.dev` hostname (already in the corresponding Wrangler config)
+- `APP_ENV`: `preview` or `production`
+- `TURNSTILE_SITE_KEY`: the public site key for that environment
+- Optional `MODEL_ID`: defaults to `@cf/meta/llama-3.2-1b-instruct`
 
-### Prerequisites
+Secrets (never commit or paste into chat):
+- `TURNSTILE_SECRET`: secret for the matching environment's Turnstile widget
+- `RATE_LIMIT_PEPPER`: unique random secret for this environment; do not reuse between environments
 
-- [Node.js](https://nodejs.org/) (v18 or newer)
-- [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/install-and-update/)
-- A Cloudflare account with Workers AI access
+Create separate Turnstile widgets for preview and production, each allowing only its own hostname.
 
-### Installation
+## Database
 
-1. Clone this repository:
+Both databases have the same schema from `migrations/0001_initial.sql`. Apply future migrations separately to each environment. Never point either config at the legacy `hugo-ai-db` or a SecureChat database.
 
-   ```bash
-   git clone https://github.com/cloudflare/templates.git
-   cd templates/llm-chat-app
-   ```
+## Local development and verification
 
-2. Install dependencies:
+- `npm ci`
+- `npm run check` (TypeScript and preview dry-run)
+- `npm run check:production` (production dry-run)
+- `npm run dev` (preview config)
 
-   ```bash
-   npm install
-   ```
+Deployment commands are deliberately separate:
+- `npm run deploy:preview`
+- `npm run deploy:production`
 
-3. Generate Worker type definitions:
-   ```bash
-   npm run cf-typegen
-   ```
+Do not deploy production until preview verification, secret setup, Turnstile hostname checks, and explicit release approval are complete. CI only validates builds; it does not deploy.
 
-### Development
+## Infrastructure safety
 
-Start a local development server:
-
-```bash
-npm run dev
-```
-
-This will start a local server at http://localhost:8787.
-
-Note: Using Workers AI accesses your Cloudflare account even during local development, which will incur usage charges.
-
-### Deployment
-
-Deploy to Cloudflare Workers:
-
-```bash
-npm run deploy
-```
-
-### Monitor
-
-View real-time logs associated with any deployed Worker:
-
-```bash
-npm wrangler tail
-```
-
-## Project Structure
-
-```
-/
-├── public/             # Static assets
-│   ├── index.html      # Chat UI HTML
-│   └── chat.js         # Chat UI frontend script
-├── src/
-│   ├── index.ts        # Main Worker entry point
-│   └── types.ts        # TypeScript type definitions
-├── test/               # Test files
-├── wrangler.jsonc      # Cloudflare Worker configuration
-├── tsconfig.json       # TypeScript configuration
-└── README.md           # This documentation
-```
-
-## How It Works
-
-### Backend
-
-The backend is built with Cloudflare Workers and uses the Workers AI platform to generate responses. The main components are:
-
-1. **API Endpoint** (`/api/chat`): Accepts POST requests with chat messages and streams responses
-2. **Streaming**: Uses Server-Sent Events (SSE) for real-time streaming of AI responses
-3. **Workers AI Binding**: Connects to Cloudflare's AI service via the Workers AI binding
-
-### Frontend
-
-The frontend is a simple HTML/CSS/JavaScript application that:
-
-1. Presents a chat interface
-2. Sends user messages to the API
-3. Processes streaming responses in real-time
-4. Maintains chat history on the client side
-
-## Customization
-
-### Changing the Model
-
-To use a different AI model, update the `MODEL_ID` constant in `src/index.ts`. You can find available models in the [Cloudflare Workers AI documentation](https://developers.cloudflare.com/workers-ai/models/).
-
-### Using AI Gateway
-
-The template includes commented code for AI Gateway integration, which provides additional capabilities like rate limiting, caching, and analytics.
-
-To enable AI Gateway:
-
-1. [Create an AI Gateway](https://dash.cloudflare.com/?to=/:account/ai/ai-gateway) in your Cloudflare dashboard
-2. Uncomment the gateway configuration in `src/index.ts`
-3. Replace `YOUR_GATEWAY_ID` with your actual AI Gateway ID
-4. Configure other gateway options as needed:
-   - `skipCache`: Set to `true` to bypass gateway caching
-   - `cacheTtl`: Set the cache time-to-live in seconds
-
-Learn more about [AI Gateway](https://developers.cloudflare.com/ai-gateway/).
-
-### Modifying the System Prompt
-
-The default system prompt can be changed by updating the `SYSTEM_PROMPT` constant in `src/index.ts`.
-
-### Styling
-
-The UI styling is contained in the `<style>` section of `public/index.html`. You can modify the CSS variables at the top to quickly change the color scheme.
-
-## Resources
-
-- [Cloudflare Workers Documentation](https://developers.cloudflare.com/workers/)
-- [Cloudflare Workers AI Documentation](https://developers.cloudflare.com/workers-ai/)
-- [Workers AI Models](https://developers.cloudflare.com/workers-ai/models/)
+- No VPC is required for Workers + D1 + Workers AI at this stage.
+- No custom domain or DNS change is required.
+- No automatic merge or deployment.
+- No paid plan or billing change is performed by this repository.
