@@ -2,6 +2,7 @@ const messageList = document.getElementById("messages");
 const promptInput = document.getElementById("prompt");
 const sendButton = document.getElementById("send");
 const statusText = document.getElementById("status");
+const environmentLabel = document.getElementById("environment-label");
 
 const conversation = [];
 let turnstileWidgetId = null;
@@ -28,6 +29,8 @@ async function initialize() {
     });
     if (!response.ok) throw new Error("CONFIG_UNAVAILABLE");
     const config = await response.json();
+    const isProduction = config.environment === "production";
+    if (environmentLabel) environmentLabel.textContent = isProduction ? "Production" : "Preview";
     if (!window.turnstile) throw new Error("TURNSTILE_SCRIPT_UNAVAILABLE");
 
     turnstileWidgetId = window.turnstile.render("#turnstile", {
