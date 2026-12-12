@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "hugo-ai-api",
+  "name": "hugo-ai-preview",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-12",
   "assets": {
@@ -12,17 +12,19 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "hugo-ai-db",
-      "database_id": "290d5289-4306-446e-839c-4c0d07d63af1"
+      "database_name": "hugo-ai-preview-db",
+      "database_id": "1e3acfca-3403-4af4-882b-9ad27b923609",
+      "migrations_dir": "migrations"
     }
   ],
   "vars": {
-    "PUBLIC_HOST": "hugo-ai-api.hugohinoto.workers.dev",
-    "TURNSTILE_SITE_KEY": "0x4AAAAAAGsPF5BL_namRWpY"
+    "APP_ENV": "preview",
+    "PUBLIC_HOST": "hugo-ai-preview.hugohinoto.workers.dev"
   },
   "observability": {
     "enabled": true,
-    "logs": { "enabled": true, "invocation_logs": true, "persist": true },
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": false, "persist": true },
     "traces": { "enabled": false }
   }
 }
