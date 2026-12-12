@@ -36,11 +36,9 @@ function json(data: unknown, status = 200, requestId?: string): Response {
 }
 
 function logFailure(stage: string, requestId: string, error: unknown): void {
-  const safeError = error instanceof Error
-    ? { name: error.name, message: error.message.slice(0, 240) }
-    : { name: "UnknownError", message: "Non-Error exception" };
-  // Never log prompts, request bodies, IP addresses or Turnstile tokens.
-  console.error("HUGO_AI_FAILURE", JSON.stringify({ requestId, stage, ...safeError }));
+  const errorName = error instanceof Error ? error.name : "UnknownError";
+  // Provider messages can contain request data; log only a safe error class and stage.
+  console.error("HUGO_AI_FAILURE", JSON.stringify({ requestId, stage, errorName }));
 }
 
 function isLocalHost(hostname: string): boolean {
@@ -155,7 +153,11 @@ async function handleChat(request: Request, env: Env, requestId: string): Promis
     if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
       return json({ error: "送信内容が大きすぎます。", code: "REQUEST_TOO_LARGE" }, 413, requestId);
     }
-    body = JSON.parse(rawBody) as { messages?: unknown; token?: unknown };
+    const parsed: unknown = JSON.parse(rawBody);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return json({ error: "リクエスト形式が正しくありません。", code: "INVALID_JSON" }, 400, requestId);
+    }
+    body = parsed as { messages?: unknown; token?: unknown };
   } catch {
     return json({ error: "リクエストを読み取れませんでした。", code: "INVALID_JSON" }, 400, requestId);
   }
