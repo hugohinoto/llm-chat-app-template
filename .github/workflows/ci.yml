@@ -30,6 +30,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Dependency vulnerability summary
+        run: |
+          npm audit --json > audit.json || true
+          node -e 'const a=require("./audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,via:v.via.map(x=>typeof x === "string" ? x : x.name),fixAvailable:v.fixAvailable})); console.log("totals", JSON.stringify(a.metadata?.vulnerabilities || {}));'
+
       - name: TypeScript and preview dry run
         run: npm run check
 
