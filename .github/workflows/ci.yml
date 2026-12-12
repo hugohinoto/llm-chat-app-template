@@ -19,10 +19,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -34,6 +34,9 @@ jobs:
         run: |
           npm audit --json > audit.json || true
           node -e 'const a=require("./audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,via:v.via.map(x=>typeof x === "string" ? x : x.name),fixAvailable:v.fixAvailable})); console.log("totals", JSON.stringify(a.metadata?.vulnerabilities || {}));'
+
+      - name: Fail on high or critical dependency advisories
+        run: npm audit --audit-level=high
 
       - name: TypeScript and preview dry run
         run: npm run check
