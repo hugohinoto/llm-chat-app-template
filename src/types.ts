@@ -11,7 +11,7 @@ export interface Env {
   RATE_LIMIT_PEPPER: string;
   PUBLIC_HOST: string;
   APP_ENV: "preview" | "production";
-  MODEL_ID?: string;
+  MODEL_ID?: keyof AiModels;
 }
 
 export interface ChatMessage {
