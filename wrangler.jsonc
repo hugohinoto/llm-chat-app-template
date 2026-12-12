@@ -19,6 +19,7 @@
   ],
   "vars": {
     "APP_ENV": "preview",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGsRH22PZNu6wEkC",
     "PUBLIC_HOST": "hugo-ai-preview.hugohinoto.workers.dev"
   },
   "observability": {
