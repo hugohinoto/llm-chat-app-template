@@ -19,6 +19,7 @@
   ],
   "vars": {
     "APP_ENV": "production",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGsRHu6JLFZDHMn4",
     "PUBLIC_HOST": "hugo-ai-production.hugohinoto.workers.dev"
   },
   "observability": {
