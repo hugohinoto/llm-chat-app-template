@@ -217,14 +217,15 @@ export default {
       return json({
         ok: true,
         service: "HUGO AI",
-        status: configured ? "protected-preview" : "not-configured",
+        status: configured ? (env.APP_ENV === "production" ? "production-ready" : "protected-preview") : "not-configured",
         chatEnabled: configured,
+        environment: env.APP_ENV || "preview",
       }, 200, requestId);
     }
 
     if (url.pathname === "/api/config" && request.method === "GET") {
       if (!env.TURNSTILE_SITE_KEY) return json({ error: "チャットサービスは現在準備中です。" }, 503, requestId);
-      return json({ turnstileSiteKey: env.TURNSTILE_SITE_KEY }, 200, requestId);
+      return json({ turnstileSiteKey: env.TURNSTILE_SITE_KEY, environment: env.APP_ENV || "preview" }, 200, requestId);
     }
 
     if (url.pathname === "/api/chat") {
