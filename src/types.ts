@@ -10,6 +10,7 @@ export interface Env {
   TURNSTILE_SITE_KEY: string;
   RATE_LIMIT_PEPPER: string;
   PUBLIC_HOST: string;
+  APP_ENV: "preview" | "production";
   MODEL_ID?: string;
 }
 
