@@ -35,10 +35,10 @@ jobs:
         env:
           TARGET: ${{ inputs.target }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: "fda5cea49e2be37d93fa8eceaeedd4de"
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "Set repository secret CLOUDFLARE_API_TOKEN and variable CLOUDFLARE_ACCOUNT_ID first."
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "Set repository secret CLOUDFLARE_API_TOKEN first."
             exit 1
           fi
           if [ "$TARGET" = "preview" ]; then
