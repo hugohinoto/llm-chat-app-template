@@ -1,6 +1,6 @@
 import type { Env, ChatMessage } from "./types";
 
-const DEFAULT_MODEL_ID = "@cf/meta/llama-3.2-1b-instruct";
+const DEFAULT_MODEL_ID: keyof AiModels = "@cf/meta/llama-3.2-1b-instruct";
 const SYSTEM_PROMPT =
   "You are HUGO AI, a helpful general-purpose assistant. Answer in the user's language. Be clear and honest; if unsure, say so. Do not claim to have accessed private data or performed actions you did not perform.";
 
