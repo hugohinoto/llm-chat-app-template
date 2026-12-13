@@ -3,6 +3,11 @@ name: HUGO AI manual deployment
 on:
   workflow_dispatch:
     inputs:
+      source_branch:
+        description: Branch containing the HUGO AI deployment code
+        required: true
+        default: feat/hugo-ai-secure-api
+        type: string
       target:
         description: Environment to deploy
         required: true
@@ -19,10 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Checkout
+      - name: Checkout selected source branch
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.inputs.ref || github.ref }}
+          ref: ${{ inputs.source_branch }}
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
@@ -44,7 +49,7 @@ jobs:
             npm run check
             npm run deploy:preview
           elif [ "$TARGET" = "production" ]; then
-            echo "Production deployment is intentionally disabled in this workflow until the legacy Workers Builds integration is reviewed."
+            echo "Production deployment is intentionally disabled until the legacy Workers Builds integration is reviewed."
             exit 1
           else
             echo "Invalid target"
