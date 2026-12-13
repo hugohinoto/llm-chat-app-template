@@ -1,26 +1,19 @@
-name: HUGO AI manual deployment
+name: HUGO AI preview deployment
 
 on:
   workflow_dispatch:
     inputs:
       source_branch:
-        description: Branch containing the HUGO AI deployment code
+        description: Branch containing the HUGO AI preview code
         required: true
         default: feat/hugo-ai-secure-api
         type: string
-      target:
-        description: Environment to deploy
-        required: true
-        type: choice
-        options:
-          - preview
-          - production
 
 permissions:
   contents: read
 
 jobs:
-  deploy:
+  deploy-preview:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -35,9 +28,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Verify and deploy selected environment
+      - name: Verify and deploy preview only
         env:
-          TARGET: ${{ inputs.target }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: "fda5cea49e2be37d93fa8eceaeedd4de"
         run: |
@@ -45,13 +37,5 @@ jobs:
             echo "Set repository secret CLOUDFLARE_API_TOKEN first."
             exit 1
           fi
-          if [ "$TARGET" = "preview" ]; then
-            npm run check
-            npm run deploy:preview
-          elif [ "$TARGET" = "production" ]; then
-            echo "Production deployment is intentionally disabled until the legacy Workers Builds integration is reviewed."
-            exit 1
-          else
-            echo "Invalid target"
-            exit 1
-          fi
+          npm run check
+          npm run deploy:preview
